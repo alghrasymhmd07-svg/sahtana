@@ -3,93 +3,974 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ساحتنا - عالمي</title>
-  <link rel="manifest" href="manifest.json">
-
+<title>ساحتنا</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <style>
-*{box-sizing:border-box}body{font-family:Tahoma;background:#0f172a;margin:0;color:#fff}
-header{background:linear-gradient(135deg,#0f766e,#7c3aed,#db2777);padding:14px;position:sticky;top:0;z-index:20}
-.top{display:flex;justify-content:space-between;max-width:600px;margin:auto;align-items:center}
-.container{max-width:600px;margin:auto;padding:12px 12px 80px}
-.card{background:#fff;color:#111;border-radius:16px;padding:14px;margin-bottom:12px}
-input,textarea,select{width:100%;padding:11px;margin-bottom:8px;border-radius:10px;border:1px solid #ddd;font-family:inherit}
-.btn{background:linear-gradient(90deg,#0f766e,#7c3aed);color:#fff;border:0;padding:12px;border-radius:12px;font-weight:bold;width:100%;cursor:pointer}
-.btn-cancel{background:#fee2e2;color:#b91c1c;border:0;padding:12px;border-radius:12px;font-weight:bold;cursor:pointer}
-.post{background:#fff;color:#111;border-radius:16px;padding:14px;margin-bottom:12px}
-.gift{background:#fef3c7;border:1px solid #fde68a;padding:6px 10px;border-radius:20px;cursor:pointer;font-weight:bold}
-.tabs{display:flex;gap:6px;margin:10px 0}.tab{flex:1;background:#1e293b;color:#fff;border:0;padding:11px;border-radius:12px;font-weight:bold;cursor:pointer}.tab.active{background:#fff;color:#111}
-.stories{display:flex;gap:10px;overflow-x:auto}.story{text-align:center;min-width:65px}.circle{width:60px;height:60px;border-radius:50%;background:linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6);padding:3px}.circle div{background:#111;width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
-.reel{background:#000;border-radius:16px;height:360px;display:flex;align-items:flex-end;padding:14px;margin-bottom:12px}
-.lang{border:0;padding:7px 10px;border-radius:20px;font-weight:bold;cursor:pointer}
+*{box-sizing:border-box;font-family:'Cairo',sans-serif}
+body{margin:0;background:#0a0a0a;color:#fff;padding-bottom:95px}
+header{position:sticky;top:0;background:#111;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #d4af37;z-index:10}
+.logo{font-size:25px;font-weight:900;color:#d4af37}
+.page{display:none;padding:16px}.page.active{display:block}
+.card{background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:15px;margin-bottom:14px}
+.author{color:#d4af37;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #d4af37;background:#333}
+.btn{background:#d4af37;color:#000;border:0;padding:12px 18px;border-radius:12px;font-weight:900;cursor:pointer;width:100%;font-size:15px}
+.small{width:auto;padding:8px 13px;font-size:13px}
+input,textarea{width:100%;padding:13px;margin:8px 0;border-radius:12px;border:1px solid #444;background:#222;color:#fff;font-size:15px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:2px solid #d4af37;display:flex;justify-content:space-around;padding:8px 4px;z-index:10}
+nav button{background:none;border:0;color:#fff;font-size:11px;cursor:pointer;padding:2px}
+nav button span{display:block;font-size:20px}
+.plus{background:#d4af37!important;color:#000!important;width:52px;height:52px;border-radius:50%;font-size:28px!important;font-weight:900;margin-top:-20px;line-height:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+video,img.media{width:100%;border-radius:14px;background:#000;max-height:420px;object-fit:cover}
+.row{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:20;padding:18px}
+.box{background:#1a1a1a;border:1px solid #333;border-radius:18px;padding:18px;max-width:500px;margin:30px auto;max-height:88vh;overflow:auto}
+.msg{background:#2a2a2a;padding:9px 13px;border-radius:14px;margin:7px 0;max-width:80%;word-wrap:break-word}
+.msg.me{background:#d4af37;color:#000;margin-right:auto}
+#chatBox,#commentsBox,#liveCommentsBox{height:240px;overflow:auto;padding:6px;background:#131313;border-radius:12px;margin:8px 0}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:6px 0 14px}
+.story{text-align:center;font-size:11px;cursor:pointer;min-width:68px}
+.story img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid #d4af37}
+.badge{background:#d4af37;color:#000;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:900}
+#toast{position:fixed;top:70px;right:16px;left:16px;background:#d4af37;color:#000;padding:13px;border-radius:14px;font-weight:900;display:none;z-index:30;text-align:center}
+a.dl{text-decoration:none;text-align:center}
+.comment{background:#242424;border-radius:12px;padding:9px 12px;margin:7px 0}
+.verified{color:#1da1f2;font-size:15px}
+.chat-item{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.hint{color:#aaa;font-size:13px}
 </style>
 </head>
 <body>
-<header><div class="top"><div><h1 style="margin:0">🌍 ساحتنا</h1><p style="margin:0;font-size:12px">مساحتك .. للعالم كله</p></div><button class="lang" onclick="alert('عربي / English / FR - عالمي')">🌐 عربي | English | FR</button></div></header>
-<div class="container">
-<div style="background:#fde68a;color:#92400e;padding:9px;border-radius:10px;text-align:center;font-weight:bold" id="pointsBox">⭐ نقاطك: 120 | 🏆 نجم الساحة | 🌍 عالمي</div>
-<div class="stories" id="stories"></div>
-<div class="card" style="background:#fef3c7">
-<h3 style="margin:0 0 8px">🌍 دولتك ومحافظتك - عالمي</h3>
-<select id="countrySelect" onchange="changeCountry()">
-<option value="YE">🇾🇪 اليمن - كل المحافظات</option>
-<option value="SA">🇸🇦 السعودية</option>
-<option value="AE">🇦🇪 الإمارات</option>
-<option value="EG">🇪🇬 مصر</option>
-<option value="QA">🇶🇦 قطر</option>
-<option value="KW">🇰🇼 الكويت</option>
-<option value="JO">🇯🇴 الأردن</option>
-<option value="US">🇺🇸 أمريكا</option>
-<option value="TR">🇹🇷 تركيا</option>
-<option value="OTHER">🌍 باقي دول العالم</option>
-</select>
-<select id="govSelect">
-<option>عدن</option><option>صنعاء</option><option>تعز</option><option>حضرموت</option><option>إب</option><option>الحديدة</option><option>مأرب</option><option>صعدة</option><option>لحج</option><option>أبين</option><option>شبوة</option><option>المهرة</option><option>ذمار</option><option>عمران</option><option>الضالع</option><option>حجة</option><option>البيضاء</option>
-</select>
-<div style="display:flex;gap:6px"><input id="rateSar" value="512" placeholder="سعر السعودي"><input id="rateUsd" value="1950" placeholder="سعر الدولار"></div>
-<button class="btn" onclick="saveRates()">حفظ أسعار اليوم ✅</button>
-<p id="ratesNote" style="font-size:12px">اليمن - عدن - جنوبي | السعودي 512 | الدولار 1950 | الشمالي: السعودي 140 | الدولار 526</p>
-</div>
-<div class="tabs"><button class="tab active" onclick="showTab('feed',this)">🏠 الساحة</button><button class="tab" onclick="showTab('reels',this)">🎬 ريلز</button><button class="tab" onclick="showTab('market',this)">🛒 متجر</button><button class="tab" onclick="showTab('live',this)">🔴 بث</button></div>
-<div id="feedTab">
-<div class="card"><h3>انشر الآن واكسب نقاط ✨</h3>
-<input id="author" placeholder="اسمك - Your Name">
-<textarea id="content" placeholder="اكتب شي حلو... فيديو، فكرة، عرض، موهبة"></textarea>
-<div id="previewBox" style="display:none;background:#f1f5f9;padding:10px;border-radius:10px;margin-bottom:8px">
-<p>📹 معاينة قبل النشر:</p><video id="videoPreview" controls style="width:100%;display:none;border-radius:10px"></video><img id="imgPreview" style="width:100%;display:none;border-radius:10px">
-<button onclick="cancelMedia()" style="width:100%;background:#fee2e2;color:#b91c1c;border:0;padding:8px;border-radius:8px;font-weight:bold;margin-top:6px">❌ حذف الفيديو / الصورة - ما اشتي انشره</button></div>
-<input type="file" id="mediaInput" accept="video/*,image/*" onchange="previewMedia(event)">
-<div style="display:flex;gap:8px"><button class="btn" onclick="addPost()" style="flex:2">نشر الآن 🚀</button><button class="btn-cancel" onclick="cancelPost()" style="flex:1">إلغاء ❌</button></div></div>
-<div id="posts"></div></div>
-<div id="reelsTab" style="display:none"></div>
-<div id="marketTab" style="display:none"><div class="card"><h3>🛒 متجر ساحتنا العالمي</h3><p>اعرض منتجك لأي دولة، ونحن نأخذ عمولة صغيرة.</p><input placeholder="اسم المنتج"><select><option>السعر بالسعودي</option><option>بالدولار</option><option>باليمني جنوبي</option><option>باليمني شمالي</option><option>بالدرهم</option><option>بالجنيه المصري</option></select><button class="btn">اعرض منتجك عالمياً</button></div></div>
-<div id="liveTab" style="display:none"><div class="card"><h3>🔴 بث مباشر عالمي</h3><p>افتح بث، الناس من كل الدول ترسل لك هدايا.</p><button class="btn">ابدأ بث الآن</button><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><span class="gift">🌹 وردة</span><span class="gift">❤️ قلب</span><span class="gift">🦁 أسد - 10$</span><span class="gift">💎 جوهرة</span></div></div></div>
-</div>
-<script>
-const SUPABASE_URL = "";
-const SUPABASE_ANON_KEY = "";
-let points=120;
-let RATES={south:{sar:512,usd:1950},north:{sar:140,usd:526}};
-let posts=[{author:"إدارة ساحتنا 🌍",text:"أهلا بك في ساحتنا العالمية! انشر من أي دولة، واكسب نقاط وهدايا. اليمن وكل العالم في ساحة واحدة.",likes:342,gifts:45},{author:"أحمد - عدن",text:"عسل دوعني أصلي، توصيل لكل المحافظات وكل الدول 🔥",likes:189,gifts:12},{author:"Sarah - USA",text:"Hello from USA! Love Sahtna ❤️",likes:210,gifts:20}];
-let storiesData=[["🔥","أنت"],["🇾🇪","عدن"],["🇸🇦","السعودية"],["🇦🇪","دبي"],["🇪🇬","مصر"],["🇺🇸","أمريكا"]];
-function renderStories(){document.getElementById('stories').innerHTML=storiesData.map(s=>`<div class="story"><div class="circle"><div>${s[0]}</div></div><span style="font-size:11px">${s[1]}</span></div>`).join('')}
-function renderPosts(){document.getElementById('posts').innerHTML=posts.map((p,i)=>`<div class="post"><b>${p.author}</b><p>${p.text}</p><div style="display:flex;gap:6px"><button onclick="likePost(${i})" style="flex:1;padding:8px;border-radius:8px;border:0;background:#f1f5f9;font-weight:bold">👍 ${p.likes}</button><button style="flex:1;padding:8px;border-radius:8px;border:0;background:#f1f5f9;font-weight:bold">💬 تعليق</button></div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><span class="gift" onclick="giftPost(${i})">🌹 وردة</span><span class="gift" onclick="giftPost(${i})">❤️ قلب</span><span class="gift" onclick="giftPost(${i})">🦁 أسد</span><span style="font-size:12px">هدايا: ${p.gifts}</span></div><p style="font-size:11px;color:#888">💱 100 سعودي = ${100*RATES.south.sar} جنوبي | ${100*RATES.north.sar} شمالي</p></div>`).join('');document.getElementById('reelsTab').innerHTML=posts.map(p=>`<div class="reel"><div><b>${p.author}</b><p>${p.text}</p></div></div>`).join('')}
-async function addPost(){let a=document.getElementById('author').value||'مشترك ساحتنا';let c=document.getElementById('content').value;if(!c){alert('اكتب شي أول');return}let newPost={author:a,text:c,likes:0,gifts:0};posts.unshift(newPost);points+=10;document.getElementById('pointsBox').innerText=`⭐ نقاطك: ${points} | 🏆 نجم الساحة | 🌍 عالمي`;document.getElementById('content').value='';cancelMedia();renderPosts();alert('تم النشر عالمياً! +10 نقاط 🎉'); if(SUPABASE_URL.includes("supabase.co")){try{await fetch(SUPABASE_URL+"/rest/v1/posts",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY,"Prefer":"return=representation"},body:JSON.stringify({author:a,content:c,region:"عدن",likes:0})})}catch(e){}}}
-function likePost(i){posts[i].likes++;points+=2;renderPosts()}
-function giftPost(i){posts[i].gifts++;alert('أرسلت هدية! صاحب المنشور بيجيه فلوس 🎁');renderPosts()}
-function previewMedia(e){let f=e.target.files[0];if(!f)return;document.getElementById('previewBox').style.display='block';if(f.type.startsWith('video/')){let v=document.getElementById('videoPreview');v.src=URL.createObjectURL(f);v.style.display='block';document.getElementById('imgPreview').style.display='none'}else{let im=document.getElementById('imgPreview');im.src=URL.createObjectURL(f);im.style.display='block';document.getElementById('videoPreview').style.display='none'}}
-function cancelMedia(){document.getElementById('mediaInput').value='';document.getElementById('previewBox').style.display='none';document.getElementById('videoPreview').src='';}
-function cancelPost(){document.getElementById('content').value='';cancelMedia();alert('تم إلغاء المشاركة، ما انتشر شي ✅')}
-function changeCountry(){let c=document.getElementById('countrySelect').value;if(c==='YE'){document.getElementById('govSelect').style.display='block';document.getElementById('ratesNote').innerText='اليمن - كل المحافظات | جنوبي: السعودي 512 | الدولار 1950 | شمالي: السعودي 140 | الدولار 526'}else{document.getElementById('govSelect').style.display='none';document.getElementById('ratesNote').innerText='دولة: '+c+' - التحويل التلقائي مفعل عالمياً 🌍'}}
-function saveRates(){alert('تم حفظ أسعار اليوم ✅')}
-function showTab(t,btn){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');['feedTab','reelsTab','marketTab','liveTab'].forEach(id=>document.getElementById(id).style.display='none');document.getElementById(t+'Tab').style.display='block';renderPosts()}
-renderStories();renderPosts();
-</script><script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js');
-  }
-</script>
 
+<header>
+  <div class="logo">⭐ ساحتنا</div>
+  <div id="myPoints" class="badge">نقاطي: 0</div>
+</header>
+<div id="toast"></div>
+
+<!-- الصفحة الرئيسية -->
+<div class="page active" id="home">
+  <input id="searchInput" placeholder="🔍 ابحث عن مشترك أو منشور..." oninput="renderPosts()">
+  <div class="stories" id="stories"></div>
+  <div class="card" style="border-color:#d4af37">🚨 <b>أهلاً بك في ساحتنا</b> — انشر، شارك، واجمع النقاط واربح</div>
+  <div id="winnerBanner"></div>
+  <div id="posts">جاري تحميل المنشورات...</div>
+</div>
+
+<!-- صفحة الفيديوهات -->
+<div class="page" id="videos">
+  <h2>🎬 فيديوهات العالم</h2>
+  <div class="grid" id="videoGrid"></div>
+</div>
+
+<!-- صفحة البث المباشر -->
+<div class="page" id="live">
+  <h2>🔴 البث المباشر</h2>
+  <div class="card">
+    <div id="liveFrame"></div>
+    <p id="viewersCount"></p>
+    <div class="row">
+      <button class="btn small" onclick="startLive()">🔴 ابدأ البث</button>
+      <button class="btn small" style="background:#f44336;color:#fff" onclick="stopLive()">إيقاف البث</button>
+    </div>
+    <p id="liveStatus" class="hint">اضغط ابدأ البث لتشغيل الكاميرا، والمشتركون يقدرون يشاهدونك مباشرة</p>
+    <div id="liveCommentsBox"></div>
+    <input id="liveCommentInput" placeholder="علّق على البث...">
+    <button class="btn small" onclick="sendLiveComment()">إرسال التعليق</button>
+  </div>
+  <h3>البثوث الحالية</h3>
+  <div id="liveList"></div>
+</div>
+
+<!-- صفحة الرسائل الخاصة -->
+<div class="page" id="messages">
+  <h2>💬 الرسائل الخاصة</h2>
+  <p class="hint">اضغط على اسم أي مشترك في منشوره لبدء محادثة خاصة، أو اختر من محادثاتك السابقة:</p>
+  <div id="chatsList">سجل دخولك لعرض محادثاتك.</div>
+</div>
+
+<!-- صفحة المسابقات -->
+<div class="page" id="contests">
+  <h2>🏆 المسابقات</h2>
+  <div class="card"><h3>مسابقة النشر — 50 دولار</h3><button class="btn" onclick="joinContest('مسابقة النشر')">اشترك الآن</button></div>
+  <div class="card"><h3>مسابقة الفيديو — 20 دولار</h3><button class="btn" onclick="joinContest('مسابقة الفيديو')">اشترك الآن</button></div>
+  <div class="card"><h3>المسابقة الكبرى — 100 دولار</h3><button class="btn" onclick="joinContest('المسابقة الكبرى')">اشترك الآن</button></div>
+  <h3>🥇 أعلى المشتركين نقاطاً</h3>
+  <div id="leaderboard"></div>
+</div>
+
+<!-- صفحة الحساب ولوحة المدير -->
+<div class="page" id="profile">
+  <h2>👤 حسابي</h2>
+  <img id="myAvatar" class="avatar" style="width:90px;height:90px" alt="الصورة الشخصية">
+  <label>الصورة الشخصية</label>
+  <input type="file" id="avatarFile" accept="image/*">
+  <input id="pName" placeholder="الاسم الكامل">
+  <input id="pPhone" placeholder="رقم الجوال مع رمز الدولة مثال: +9677xxxxxxxx" inputmode="tel">
+  <input id="pCountry" placeholder="الدولة">
+  <div id="recaptcha"></div>
+  <button class="btn" onclick="sendOtp()">📲 إرسال كود التحقق SMS</button>
+  <input id="otpCode" placeholder="اكتب كود التحقق اللي وصلك" inputmode="numeric">
+  <button class="btn" onclick="verifyOtp()">✅ تأكيد الكود وحفظ الحساب</button>
+  <p id="levelInfo"></p>
+  <p id="followInfo"></p>
+
+  <div id="adminPanel" style="display:none;margin-top:22px;border-top:1px solid #333;padding-top:18px">
+    <h3>🛡️ لوحة تحكم المدير</h3>
+    <input id="winnerName" placeholder="اسم الفائز">
+    <input id="winnerPrize" placeholder="الجائزة مثال: 100 دولار">
+    <button class="btn" onclick="announceWinner()">📢 إعلان الفائز للكل</button>
+    <input id="verifyPhone" placeholder="رقم جوال المشترك للتوثيق ✔">
+    <button class="btn" onclick="verifyUser()">✔ توثيق هذا المشترك</button>
+    <h4>🚩 البلاغات</h4>
+    <div id="reportsList"></div>
+    <p class="hint">لحذف أي منشور: اضغط زر 🗑️ اللي يظهر تحت المنشورات.</p>
+  </div>
+</div>
+
+<!-- النوافذ المنبثقة -->
+<div class="modal" id="publishModal"><div class="box">
+  <h3>✍️ منشور جديد</h3>
+  <input id="postTitle" placeholder="عنوان المنشور">
+  <textarea id="postText" rows="3" placeholder="اكتب منشورك..."></textarea>
+  <label>صورة أو فيديو من جوالك (حد أقصى 25 ميجابايت)</label>
+  <input type="file" id="postFile" accept="image/*,video/*">
+  <button class="btn" onclick="publish()">نشر للكل</button>
+  <button class="btn small" style="background:#333;color:#fff;margin-top:10px" onclick="closeModal('publishModal')">إلغاء</button>
+</div></div>
+
+<div class="modal" id="storyModal"><div class="box">
+  <h3>📸 قصة يومية (تختفي بعد 24 ساعة)</h3>
+  <label>صورة أو فيديو (حد أقصى 25 ميجابايت)</label>
+  <input type="file" id="storyFile" accept="image/*,video/*">
+  <button class="btn" onclick="publishStory()">نشر القصة</button>
+  <button class="btn small" style="background:#333;color:#fff;margin-top:10px" onclick="closeModal('storyModal')">إلغاء</button>
+</div></div>
+
+<div class="modal" id="storyViewModal"><div class="box" style="text-align:center">
+  <div id="storyViewerContent"></div>
+  <button class="btn small" style="background:#333;color:#fff;margin-top:12px" onclick="closeModal('storyViewModal')">إغلاق</button>
+</div></div>
+
+<div class="modal" id="chatModal"><div class="box">
+  <h3 id="chatTitle">💬 محادثة خاصة</h3>
+  <div id="chatBox"></div>
+  <input id="chatInput" placeholder="اكتب رسالتك...">
+  <button class="btn" onclick="sendMsg()">إرسال</button>
+  <button class="btn small" style="background:#333;color:#fff;margin-top:10px" onclick="closeModal('chatModal')">إغلاق</button>
+</div></div>
+
+<div class="modal" id="commentsModal"><div class="box">
+  <h3>💬 التعليقات</h3>
+  <div id="commentsBox"></div>
+  <input id="commentInput" placeholder="اكتب تعليقك...">
+  <button class="btn" onclick="sendComment()">إرسال التعليق</button>
+  <button class="btn small" style="background:#333;color:#fff;margin-top:10px" onclick="closeModal('commentsModal')">إغلاق</button>
+</div></div>
+
+<div class="modal" id="userModal"><div class="box">
+  <div id="userProfileBox"></div>
+  <button class="btn small" style="background:#333;color:#fff;margin-top:10px" onclick="closeModal('userModal')">إغلاق</button>
+</div></div>
+
+<nav>
+  <button onclick="showPage('home')"><span>🏠</span>الرئيسية</button>
+  <button onclick="showPage('videos')"><span>🎬</span>فيديو</button>
+  <button onclick="openStory()"><span>📸</span>قصة</button>
+  <button class="plus" onclick="openPublish()">+</button>
+  <button onclick="showPage('live')"><span>🔴</span>بث</button>
+  <button onclick="showPage('messages')"><span>💬</span>رسائل</button>
+  <button onclick="showPage('contests')"><span>🏆</span>مسابقات</button>
+  <button onclick="showPage('profile')"><span>👤</span>حسابي</button>
+</nav>
+
+<script>
+const firebaseConfig = {
+  apiKey: "ضع_بياناتك_هنا",
+  authDomain: "ضع_بياناتك_هنا",
+  projectId: "ضع_بياناتك_هنا",
+  storageBucket: "ضع_بياناتك_هنا",
+  messagingSenderId: "ضع_بياناتك_هنا",
+  appId: "ضع_بياناتك_هنا"
+};
+const VAPID_KEY = "ضع_مفتاح_الإشعارات_هنا";
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const storage = firebase.storage();
+const auth = firebase.auth();
+
+let me = JSON.parse(localStorage.getItem("sahatnaUser") || "null");
+let blocked = JSON.parse(localStorage.getItem("sahatnaBlocked") || "[]");
+let allStories = [];
+let isAdmin = false, reportsUnsub = null;
+let chatWith = null, chatUnsub = null, chatsListUnsub = null, commentPostId = null, commentsUnsub = null;
+let allPosts = [], firstLoad = true, confirmationResult = null;
+let usersMap = {}, following = [], currentLivePhone = null, liveCommentsUnsub = null, viewersUnsub = null;
+
+function escapeHtml(str){
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+if ("Notification" in window && Notification.permission === "default") {
+  Notification.requestPermission().catch(()=>{});
+}
+
+function notify(text){
+  const toast = document.getElementById("toast");
+  toast.textContent = "🔔 " + text;
+  toast.style.display = "block";
+  setTimeout(()=> toast.style.display = "none", 4000);
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification("ساحتنا", { body: text }); } catch(e){}
+  }
+}
+
+async function setupPush(){
+  try {
+    if (!("serviceWorker" in navigator) || !me || !auth.currentUser) return;
+    const messaging = firebase.messaging();
+    const token = await messaging.getToken({ vapidKey: VAPID_KEY });
+    if (token) {
+      await db.collection("users").doc(me.phone).set({ fcmToken: token }, { merge: true });
+    }
+    messaging.onMessage(p => {
+      if (p && p.notification) notify(p.notification.title + ": " + p.notification.body);
+    });
+  } catch(e){}
+}
+
+auth.onAuthStateChanged(async (user) => {
+  if (!user) {
+    isAdmin = false;
+    adminPanel.style.display = "none";
+    if (reportsUnsub) { reportsUnsub(); reportsUnsub = null; }
+    renderPosts();
+    return;
+  }
+  try {
+    const tokenResult = await user.getIdTokenResult(true);
+    isAdmin = Boolean(tokenResult.claims.admin);
+  } catch(e) {
+    isAdmin = false;
+  }
+  adminPanel.style.display = isAdmin ? "block" : "none";
+  if (isAdmin) {
+    startReportsListener();
+  } else if (reportsUnsub) {
+    reportsUnsub();
+    reportsUnsub = null;
+  }
+  renderPosts();
+  setupPush();
+});
+
+function showPage(id){
+  if (id !== "live" && liveFrame.innerHTML.trim() !== "") {
+    stopLive();
+  }
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if (id === "messages") renderChatsList();
+}
+
+function closeModal(id){
+  const modal = document.getElementById(id);
+  modal.style.display = "none";
+  if (id === "storyViewModal") storyViewerContent.innerHTML = "";
+}
+
+function needAccount(){
+  if (!me || !auth.currentUser) {
+    alert("سجل دخولك برقم الجوال أولاً من صفحة حسابي");
+    showPage("profile");
+    return true;
+  }
+  return false;
+}
+
+function levelOf(points){
+  if (points >= 500) return "🏆 المستوى الذهبي";
+  if (points >= 200) return "🥈 المستوى الفضي";
+  if (points >= 50) return "🥉 المستوى البرونزي";
+  return "⭐ مستوى المبتدئ";
+}
+
+async function addPoints(n){
+  if (!me || !auth.currentUser) return;
+  me.points = (me.points || 0) + n;
+  localStorage.setItem("sahatnaUser", JSON.stringify(me));
+  updatePointsUI();
+  await db.collection("users").doc(me.phone).set({ points: me.points }, { merge: true });
+}
+
+function updatePointsUI(){
+  const p = me ? (me.points || 0) : 0;
+  myPoints.textContent = "نقاطي: " + p;
+  levelInfo.textContent = me ? ("مستواك: " + levelOf(p) + " — نقاطك: " + p) : "";
+}
+
+function verifiedBadge(phone){
+  return usersMap[phone] && usersMap[phone].verified ? ' <span class="verified">✔</span>' : "";
+}
+
+db.collection("users").onSnapshot(snap => {
+  usersMap = {};
+  snap.forEach(d => usersMap[d.id] = d.data());
+  renderPosts();
+  updateFollowInfo();
+  if (document.getElementById("messages").classList.contains("active")) renderChatsList();
+});
+
+function updateFollowInfo(){
+  if (!me) return;
+  const followers = Object.values(usersMap).filter(u => Array.isArray(u.following) && u.following.includes(me.phone)).length;
+  following = (usersMap[me.phone] && Array.isArray(usersMap[me.phone].following)) ? usersMap[me.phone].following : [];
+  followInfo.textContent = "👥 أتابع: " + following.length + " — يتابعني: " + followers;
+}
+
+if (me) {
+  pName.value = me.name || "";
+  pPhone.value = me.phone || "";
+  pCountry.value = me.country || "";
+  if (me.avatar) myAvatar.src = me.avatar;
+  updatePointsUI();
+}
+
+function validateFile(file, allowedPrefixes){
+  if (!file) return true;
+  const okType = allowedPrefixes.some(prefix => (file.type || "").startsWith(prefix));
+  if (!okType) {
+    alert("نوع الملف غير مدعوم");
+    return false;
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    alert("حجم الملف أكبر من الحد المسموح (25 ميجابايت)");
+    return false;
+  }
+  return true;
+}
+
+async function uploadFile(file, folder){
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const ref = storage.ref(folder + "/" + Date.now() + "_" + safeName);
+  await ref.put(file);
+  return await ref.getDownloadURL();
+}
+
+async function sendOtp(){
+  const phone = pPhone.value.trim();
+  if (!pName.value.trim() || !phone.startsWith("+")) {
+    alert("اكتب الاسم ورقم الجوال مع رمز الدولة مثال +967");
+    return;
+  }
+  try {
+    if (!window.recaptchaVerifier) {
+      window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha", { size: "invisible" });
+    }
+    confirmationResult = await auth.signInWithPhoneNumber(phone, window.recaptchaVerifier);
+    alert("📲 وصلك كود التحقق برسالة SMS");
+  } catch (err) {
+    alert("تعذر إرسال كود التحقق: " + (err.message || err));
+  }
+}
+
+async function verifyOtp(){
+  if (!confirmationResult) {
+    alert("اضغط إرسال كود التحقق أولاً");
+    return;
+  }
+  if (!validateFile(avatarFile.files[0], ["image/"])) return;
+  try {
+    const cred = await confirmationResult.confirm(otpCode.value.trim());
+    const authPhone = cred.user.phoneNumber || pPhone.value.trim();
+    let avatar = me ? (me.avatar || "") : "";
+    if (avatarFile.files[0]) avatar = await uploadFile(avatarFile.files[0], "avatars");
+    me = {
+      name: pName.value.trim(),
+      phone: authPhone,
+      country: pCountry.value.trim(),
+      avatar,
+      points: me ? (me.points || 0) : 0
+    };
+    localStorage.setItem("sahatnaUser", JSON.stringify(me));
+    pPhone.value = authPhone;
+    if (avatar) myAvatar.src = avatar;
+    await db.collection("users").doc(me.phone).set({ ...me, createdAt: Date.now() }, { merge: true });
+    updatePointsUI();
+    await setupPush();
+    alert("✅ تم التحقق وحفظ حسابك، أهلاً " + me.name);
+  } catch (err) {
+    alert("كود التحقق غير صحيح أو منتهي الصلاحية");
+  }
+}
+
+function openPublish(){
+  if (needAccount()) return;
+  publishModal.style.display = "block";
+}
+
+async function publish(){
+  if (needAccount()) return;
+  const title = postTitle.value.trim(), text = postText.value.trim(), file = postFile.files[0];
+  if (!title && !text && !file) {
+    alert("اكتب شيئاً أو اختر صورة أو فيديو");
+    return;
+  }
+  if (!validateFile(file, ["image/", "video/"])) return;
+  let mediaUrl = "", mediaType = "";
+  if (file) {
+    mediaType = file.type.startsWith("video") ? "video" : "image";
+    mediaUrl = await uploadFile(file, "posts");
+  }
+  await db.collection("posts").add({
+    name: me.name,
+    phone: me.phone,
+    avatar: me.avatar || "",
+    title,
+    text,
+    mediaUrl,
+    mediaType,
+    likes: 0,
+    createdAt: Date.now()
+  });
+  await addPoints(10);
+  postTitle.value = "";
+  postText.value = "";
+  postFile.value = "";
+  closeModal("publishModal");
+  showPage("home");
+}
+
+db.collection("posts").orderBy("createdAt", "desc").onSnapshot(snap => {
+  if (!firstLoad) {
+    snap.docChanges().forEach(c => {
+      if (c.type === "added" && (!me || c.doc.data().phone !== me.phone)) {
+        notify("منشور جديد من " + (c.doc.data().name || "مشترك"));
+      }
+    });
+  }
+  firstLoad = false;
+  allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  renderPosts();
+});
+
+function renderPosts(){
+  const postsEl = document.getElementById("posts");
+  if (!postsEl) return;
+  const q = (searchInput.value || "").trim().toLowerCase();
+  const list = allPosts
+    .filter(p => !blocked.includes(p.phone))
+    .filter(p =>
+      !q ||
+      (p.name || "").toLowerCase().includes(q) ||
+      (p.title || "").toLowerCase().includes(q) ||
+      (p.text || "").toLowerCase().includes(q)
+    );
+
+  postsEl.innerHTML = list.length ? "" : "<p>لا توجد نتائج</p>";
+  list.forEach(p => {
+    const mine = Boolean(me && p.phone === me.phone);
+    const canManage = mine || isAdmin;
+    const div = document.createElement("div");
+    div.className = "card";
+    let media = "";
+    if (p.mediaType === "video" && p.mediaUrl) {
+      media = `<video class="media" src="${escapeHtml(p.mediaUrl)}" controls playsinline></video>
+        <div class="row"><a class="btn small dl" href="${escapeHtml(p.mediaUrl)}" download target="_blank" rel="noopener">⬇ تنزيل الفيديو</a></div>`;
+    }
+    if (p.mediaType === "image" && p.mediaUrl) {
+      media = `<img class="media" src="${escapeHtml(p.mediaUrl)}" alt="صورة المنشور">`;
+    }
+    const safeTitle = escapeHtml(p.title || "منشور من ساحتنا");
+    div.innerHTML = `
+      <div class="author" onclick="openUserProfile('${escapeHtml(p.phone)}')">
+        <img class="avatar" src="${escapeHtml(p.avatar || '')}" alt="">
+        <span>${escapeHtml(p.name)}${verifiedBadge(p.phone)}</span>
+      </div>
+      <h3>${escapeHtml(p.title || "")}</h3>
+      <p>${escapeHtml(p.text || "")}</p>
+      ${media}
+      <div class="row">
+        <button class="btn small" onclick="likePost('${escapeHtml(p.id)}')">❤️ ${p.likes || 0}</button>
+        <button class="btn small" onclick="openComments('${escapeHtml(p.id)}')">💬 تعليقات</button>
+        <button class="btn small" onclick="sharePost('${safeTitle}')">↗️ مشاركة</button>
+        ${canManage ? `
+          <button class="btn small" onclick="editPost('${escapeHtml(p.id)}')">✏️ تعديل</button>
+          <button class="btn small" style="background:#f44336;color:#fff" onclick="deletePost('${escapeHtml(p.id)}')">🗑️ حذف</button>
+        ` : ""}
+        ${!mine ? `
+          <button class="btn small" style="background:#333;color:#fff" onclick="reportPost('${escapeHtml(p.id)}','${escapeHtml(p.phone)}')">🚩 بلاغ</button>
+          <button class="btn small" style="background:#333;color:#fff" onclick="blockUser('${escapeHtml(p.phone)}')">🚫 حظر</button>
+        ` : ""}
+      </div>`;
+    postsEl.appendChild(div);
+  });
+}
+
+async function likePost(id){
+  await db.collection("posts").doc(id).update({ likes: firebase.firestore.FieldValue.increment(1) });
+  await addPoints(1);
+}
+
+async function sharePost(title){
+  const data = { title: "ساحتنا", text: title, url: location.href };
+  if (navigator.share) {
+    try { await navigator.share(data); } catch(e){}
+  } else {
+    await navigator.clipboard.writeText(location.href);
+    alert("✅ تم نسخ رابط التطبيق");
+  }
+}
+
+async function editPost(id){
+  if (needAccount()) return;
+  const p = allPosts.find(x => x.id === id);
+  if (!p) return;
+  const text = prompt("عدّل نص المنشور:", p.text || "");
+  if (text === null) return;
+  await db.collection("posts").doc(id).update({ text });
+  alert("✅ تم تعديل المنشور");
+}
+
+async function reportPost(postId, phone){
+  if (needAccount()) return;
+  await db.collection("reports").add({
+    postId,
+    reportedPhone: phone,
+    by: me.phone,
+    byName: me.name,
+    createdAt: Date.now()
+  });
+  alert("🚩 تم إرسال البلاغ للمدير");
+}
+
+function blockUser(phone){
+  if (!phone) return;
+  if (confirm("حظر هذا المشترك؟ لن ترى منشوراته بعد الآن")) {
+    if (!blocked.includes(phone)) {
+      blocked.push(phone);
+      localStorage.setItem("sahatnaBlocked", JSON.stringify(blocked));
+    }
+    renderPosts();
+    renderStories();
+    renderChatsList();
+    alert("🚫 تم الحظر");
+  }
+}
+
+function openUserProfile(phone){
+  const u = usersMap[phone] || {};
+  const userPosts = allPosts.filter(p => p.phone === phone);
+  const isFollowing = following.includes(phone);
+  userProfileBox.innerHTML = `
+    <div style="text-align:center">
+      <img class="avatar" style="width:90px;height:90px" src="${escapeHtml(u.avatar || '')}" alt="">
+      <h3>${escapeHtml(u.name || phone)}${verifiedBadge(phone)}</h3>
+      <p>${escapeHtml(u.country || "")} — ${u.points || 0} نقطة — ${levelOf(u.points || 0)}</p>
+    </div>
+    <div class="row">
+      <button class="btn small" onclick="toggleFollow('${escapeHtml(phone)}')">${isFollowing ? "✅ أتابعه" : "➕ متابعة"}</button>
+      <button class="btn small" onclick="closeModal('userModal');openChat('${escapeHtml(phone)}','${escapeHtml(u.name || phone)}')">💬 مراسلة</button>
+    </div>
+    <h4>منشوراته (${userPosts.length})</h4>
+    ${userPosts.map(p => `<div class="comment"><b>${escapeHtml(p.title || "")}</b><br>${escapeHtml(p.text || "")}</div>`).join("") || "<p>لا توجد منشورات</p>"}`;
+  userModal.style.display = "block";
+}
+
+async function toggleFollow(phone){
+  if (needAccount()) return;
+  if (phone === me.phone) {
+    alert("لا تقدر تتابع نفسك");
+    return;
+  }
+  const ref = db.collection("users").doc(me.phone);
+  if (following.includes(phone)) {
+    await ref.set({ following: firebase.firestore.FieldValue.arrayRemove(phone) }, { merge: true });
+  } else {
+    await ref.set({ following: firebase.firestore.FieldValue.arrayUnion(phone) }, { merge: true });
+  }
+  closeModal("userModal");
+}
+
+function openComments(postId){
+  if (needAccount()) return;
+  commentPostId = postId;
+  commentsModal.style.display = "block";
+  if (commentsUnsub) commentsUnsub();
+  commentsUnsub = db.collection("posts").doc(postId).collection("comments")
+    .orderBy("createdAt").onSnapshot(snap => {
+      commentsBox.innerHTML = snap.empty ? "<p>لا توجد تعليقات بعد</p>" : "";
+      snap.forEach(d => {
+        const c = d.data();
+        commentsBox.innerHTML += `<div class="comment"><b style="color:#d4af37">${escapeHtml(c.name)}${verifiedBadge(c.phone)}</b><br>${escapeHtml(c.text)}</div>`;
+      });
+    });
+}
+
+async function sendComment(){
+  if (needAccount()) return;
+  const text = commentInput.value.trim();
+  if (!text || !commentPostId) return;
+  await db.collection("posts").doc(commentPostId).collection("comments")
+    .add({ name: me.name, phone: me.phone, text, createdAt: Date.now() });
+  commentInput.value = "";
+  await addPoints(2);
+}
+
+function openStory(){
+  if (needAccount()) return;
+  storyModal.style.display = "block";
+}
+
+async function publishStory(){
+  if (needAccount()) return;
+  const file = storyFile.files[0];
+  if (!file) {
+    alert("اختر صورة أو فيديو");
+    return;
+  }
+  if (!validateFile(file, ["image/", "video/"])) return;
+  const type = file.type.startsWith("video") ? "video" : "image";
+  const url = await uploadFile(file, "stories");
+  await db.collection("stories").add({
+    name: me.name,
+    phone: me.phone,
+    avatar: me.avatar || "",
+    mediaUrl: url,
+    mediaType: type,
+    createdAt: Date.now()
+  });
+  storyFile.value = "";
+  await addPoints(5);
+  closeModal("storyModal");
+  alert("✅ تم نشر قصتك، تختفي بعد 24 ساعة");
+}
+
+function renderStories(){
+  const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+  stories.innerHTML = "";
+  allStories.forEach(s => {
+    if (s.createdAt < dayAgo || blocked.includes(s.phone)) return;
+    const div = document.createElement("div");
+    div.className = "story";
+    div.innerHTML = `<img src="${escapeHtml(s.mediaType === "image" ? s.mediaUrl : (s.avatar || ""))}" alt=""><br>${escapeHtml(s.name)}`;
+    div.onclick = () => openStoryViewer(s);
+    stories.appendChild(div);
+  });
+}
+
+function openStoryViewer(s){
+  const mediaHtml = s.mediaType === "video"
+    ? `<video src="${escapeHtml(s.mediaUrl)}" controls autoplay playsinline style="width:100%;max-height:420px;border-radius:14px"></video>`
+    : `<img src="${escapeHtml(s.mediaUrl)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:14px" alt="">`;
+  storyViewerContent.innerHTML = `<h3>${escapeHtml(s.name)}${verifiedBadge(s.phone)}</h3>${mediaHtml}`;
+  storyViewModal.style.display = "block";
+}
+
+db.collection("stories").orderBy("createdAt", "desc").onSnapshot(snap => {
+  allStories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  renderStories();
+});
+
+function chatId(a, b){
+  return [a, b].sort().join("_");
+}
+
+function openChat(phone, name){
+  if (needAccount()) return;
+  if (phone === me.phone) {
+    alert("هذا حسابك أنت");
+    return;
+  }
+  chatWith = { phone, name: name || phone };
+  chatTitle.textContent = "💬 محادثة خاصة مع " + (name || phone);
+  chatModal.style.display = "block";
+  if (chatUnsub) chatUnsub();
+  chatUnsub = db.collection("chats").doc(chatId(me.phone, phone))
+    .collection("messages").orderBy("createdAt").onSnapshot(snap => {
+      chatBox.innerHTML = "";
+      snap.forEach(d => {
+        const m = d.data();
+        chatBox.innerHTML += `<div class="msg${m.from === me.phone ? " me" : ""}">${escapeHtml(m.text)}</div>`;
+      });
+      chatBox.scrollTop = chatBox.scrollHeight;
+    });
+}
+
+async function sendMsg(){
+  if (needAccount()) return;
+  const text = chatInput.value.trim();
+  if (!text || !chatWith) return;
+  const cid = chatId(me.phone, chatWith.phone);
+  await db.collection("chats").doc(cid).set({
+    participants: [me.phone, chatWith.phone],
+    updatedAt: Date.now(),
+    lastMessage: text,
+    lastSender: me.phone,
+    lastSenderName: me.name
+  }, { merge: true });
+  await db.collection("chats").doc(cid).collection("messages").add({
+    from: me.phone,
+    to: chatWith.phone,
+    fromName: me.name,
+    text,
+    createdAt: Date.now()
+  });
+  chatInput.value = "";
+}
+
+function renderChatsList(){
+  const box = document.getElementById("chatsList");
+  if (!me) {
+    box.innerHTML = "<p>سجل دخولك من صفحة حسابي لعرض محادثاتك.</p>";
+    return;
+  }
+  if (chatsListUnsub) chatsListUnsub();
+  chatsListUnsub = db.collection("chats").where("participants", "array-contains", me.phone)
+    .onSnapshot(snap => {
+      if (snap.empty) {
+        box.innerHTML = "<p>لا توجد محادثات بعد. اضغط على اسم أي مشترك لبدء محادثة.</p>";
+        return;
+      }
+      const items = [];
+      snap.forEach(doc => {
+        const data = doc.data();
+        const otherPhone = (data.participants || []).find(p => p !== me.phone);
+        if (!otherPhone || blocked.includes(otherPhone)) return;
+        const u = usersMap[otherPhone] || {};
+        items.push({
+          otherPhone,
+          name: u.name || otherPhone,
+          avatar: u.avatar || "",
+          lastMessage: data.lastMessage || "",
+          updatedAt: data.updatedAt || 0,
+          lastSender: data.lastSender || "",
+          lastSenderName: data.lastSenderName || ""
+        });
+      });
+      items.sort((a, b) => b.updatedAt - a.updatedAt);
+
+      const latest = items[0];
+      if (latest && latest.lastSender !== me.phone && Date.now() - latest.updatedAt < 8000) {
+        notify("رسالة خاصة من " + (latest.lastSenderName || latest.name));
+      }
+
+      box.innerHTML = items.length ? items.map(it => `
+        <div class="card chat-item" onclick="openChat('${escapeHtml(it.otherPhone)}','${escapeHtml(it.name)}')">
+          <div style="display:flex;align-items:center;gap:10px">
+            <img class="avatar" src="${escapeHtml(it.avatar)}" alt="">
+            <div>
+              <b>${escapeHtml(it.name)}${verifiedBadge(it.otherPhone)}</b>
+              <div class="hint">${escapeHtml(it.lastMessage)}</div>
+            </div>
+          </div>
+          <span class="badge">فتح</span>
+        </div>
+      `).join("") : "<p>لا توجد محادثات متاحة.</p>";
+    });
+}
+
+function liveRoom(phone){
+  return "sahatna-live-" + String(phone).replace(/[^a-zA-Z0-9]/g, "");
+}
+
+function openLiveFrame(room, isHost){
+  const displayName = (me && me.name) ? me.name : "مشاهد";
+  liveFrame.innerHTML = `<iframe
+    src="https://meet.jit.si/${room}#config.prejoinPageEnabled=false&config.startWithAudioMuted=${!isHost}&config.startWithVideoMuted=${!isHost}&userInfo.displayName=${encodeURIComponent(displayName)}"
+    style="width:100%;height:420px;border:0;border-radius:14px"
+    allow="camera; microphone; fullscreen; display-capture"></iframe>`;
+}
+
+function joinLiveRoom(phone){
+  currentLivePhone = phone;
+  if (me && auth.currentUser) {
+    db.collection("lives").doc(phone).collection("viewers").doc(me.phone)
+      .set({ name: me.name, joinedAt: Date.now() });
+  }
+  if (viewersUnsub) viewersUnsub();
+  viewersUnsub = db.collection("lives").doc(phone).collection("viewers")
+    .onSnapshot(snap => viewersCount.textContent = "👀 المشاهدون الآن: " + snap.size);
+  if (liveCommentsUnsub) liveCommentsUnsub();
+  liveCommentsUnsub = db.collection("lives").doc(phone).collection("comments")
+    .orderBy("createdAt").onSnapshot(snap => {
+      liveCommentsBox.innerHTML = "";
+      snap.forEach(d => {
+        const c = d.data();
+        liveCommentsBox.innerHTML += `<div class="comment"><b style="color:#d4af37">${escapeHtml(c.name)}</b> ${escapeHtml(c.text)}</div>`;
+      });
+      liveCommentsBox.scrollTop = liveCommentsBox.scrollHeight;
+    });
+}
+
+async function sendLiveComment(){
+  if (needAccount() || !currentLivePhone) {
+    alert("ادخل بثاً أولاً");
+    return;
+  }
+  const text = liveCommentInput.value.trim();
+  if (!text) return;
+  await db.collection("lives").doc(currentLivePhone).collection("comments")
+    .add({ name: me.name, phone: me.phone, text, createdAt: Date.now() });
+  liveCommentInput.value = "";
+}
+
+async function startLive(){
+  if (needAccount()) return;
+  openLiveFrame(liveRoom(me.phone), true);
+  await db.collection("lives").doc(me.phone)
+    .set({ name: me.name, phone: me.phone, active: true, startedAt: Date.now() });
+  joinLiveRoom(me.phone);
+  liveStatus.textContent = "🔴 أنت الآن في بث مباشر، والمشتركين يقدرون يشاهدونك";
+  await addPoints(20);
+}
+
+async function watchLive(phone, name){
+  if (needAccount()) return;
+  openLiveFrame(liveRoom(phone), false);
+  joinLiveRoom(phone);
+  liveStatus.textContent = "👀 تشاهد الآن بث " + name;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function stopLive(){
+  liveFrame.innerHTML = "";
+  if (me && currentLivePhone) {
+    await db.collection("lives").doc(currentLivePhone).collection("viewers").doc(me.phone).delete().catch(()=>{});
+  }
+  if (me) {
+    await db.collection("lives").doc(me.phone).set({ active: false }, { merge: true }).catch(()=>{});
+  }
+  currentLivePhone = null;
+  viewersCount.textContent = "";
+  liveStatus.textContent = "تم إيقاف البث";
+}
+
+db.collection("lives").where("active", "==", true).onSnapshot(snap => {
+  liveList.innerHTML = snap.empty ? "<p>لا يوجد بث حالياً</p>" : "";
+  snap.forEach(d => {
+    const l = d.data();
+    if (blocked.includes(l.phone)) return;
+    liveList.innerHTML += `<div class="card">🔴 <b>${escapeHtml(l.name)}${verifiedBadge(l.phone)}</b> في بث مباشر الآن
+      <div class="row"><button class="btn small" onclick="watchLive('${escapeHtml(l.phone)}','${escapeHtml(l.name)}')">👀 مشاهدة البث</button></div></div>`;
+  });
+});
+
+const VIDEOS = [
+  { title: "فيديو 1", url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" },
+  { title: "فيديو 2", url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4" },
+  { title: "فيديو 3", url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4" },
+  { title: "فيديو 4", url: "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4" }
+];
+
+VIDEOS.forEach((v, idx) => {
+  videoGrid.innerHTML += `<div class="card">
+    <video src="${escapeHtml(v.url)}" controls playsinline></video>
+    <p><b>${escapeHtml(v.title)}</b></p>
+    <div class="row">
+      <button class="btn small" id="vlike_${idx}" onclick="likeStaticVideo(${idx})">🤍 إعجاب (0)</button>
+      <a class="btn small dl" href="${escapeHtml(v.url)}" download target="_blank" rel="noopener">⬇ تنزيل</a>
+    </div>
+  </div>`;
+});
+
+const videoLikes = {};
+function likeStaticVideo(idx){
+  videoLikes[idx] = (videoLikes[idx] || 0) + 1;
+  const btn = document.getElementById("vlike_" + idx);
+  if (btn) btn.textContent = `❤️ أعجبني (${videoLikes[idx]})`;
+}
+
+async function joinContest(name){
+  if (needAccount()) return;
+  await db.collection("contestants").add({
+    name: me.name,
+    phone: me.phone,
+    contest: name,
+    points: me.points || 0,
+    createdAt: Date.now()
+  });
+  alert("✅ تم اشتراكك في " + name);
+}
+
+db.collection("users").orderBy("points", "desc").limit(10).onSnapshot(snap => {
+  leaderboard.innerHTML = "";
+  let i = 1;
+  snap.forEach(d => {
+    const u = d.data();
+    leaderboard.innerHTML += `<div class="card">${i++}. <b>${escapeHtml(u.name || d.id)}${verifiedBadge(d.id)}</b> — ${u.points || 0} نقطة — ${levelOf(u.points || 0)}</div>`;
+  });
+});
+
+function startReportsListener(){
+  if (reportsUnsub) reportsUnsub();
+  reportsUnsub = db.collection("reports").orderBy("createdAt", "desc").limit(20).onSnapshot(snap => {
+    reportsList.innerHTML = snap.empty ? "<p>لا توجد بلاغات</p>" : "";
+    snap.forEach(d => {
+      const r = d.data();
+      reportsList.innerHTML += `<div class="comment">🚩 بلاغ من ${escapeHtml(r.byName)} على مشترك ${escapeHtml(r.reportedPhone)}
+        <div class="row"><button class="btn small" style="background:#f44336;color:#fff"
+        onclick="deletePost('${escapeHtml(r.postId)}')">🗑️ حذف المنشور المُبلَّغ</button></div></div>`;
+    });
+  }, ()=>{});
+}
+
+async function deletePost(id){
+  if (needAccount()) return;
+  if (confirm("حذف هذا المنشور نهائياً؟")) {
+    await db.collection("posts").doc(id).delete();
+  }
+}
+
+async function announceWinner(){
+  if (!isAdmin) return;
+  if (!winnerName.value.trim() || !winnerPrize.value.trim()) {
+    alert("اكتب اسم الفائز والجائزة");
+    return;
+  }
+  await db.collection("announcements").doc("winner").set({
+    name: winnerName.value.trim(),
+    prize: winnerPrize.value.trim(),
+    createdAt: Date.now()
+  });
+  winnerName.value = "";
+  winnerPrize.value = "";
+  alert("📢 تم إعلان الفائز للكل");
+}
+
+async function verifyUser(){
+  if (!isAdmin) return;
+  const target = verifyPhone.value.trim();
+  if (!target) {
+    alert("اكتب رقم الجوال");
+    return;
+  }
+  await db.collection("users").doc(target).set({ verified: true }, { merge: true });
+  verifyPhone.value = "";
+  alert("✔ تم توثيق المشترك");
+}
+
+db.collection("announcements").doc("winner").onSnapshot(doc => {
+  if (doc.exists) {
+    const w = doc.data();
+    winnerBanner.innerHTML = `<div class="card" style="border-color:#d4af37;text-align:center">
+      🏆 <b>الفائز: ${escapeHtml(w.name)}</b><br>الجائزة: ${escapeHtml(w.prize)}</div>`;
+  }
+});
+</script>
 </body>
 </html>
-  
-
