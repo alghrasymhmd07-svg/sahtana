@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#d4af37">
 <title>ساحتنا</title>
+<link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -55,7 +57,6 @@ a.dl{text-decoration:none;text-align:center}
 </header>
 <div id="toast"></div>
 
-<!-- الصفحة الرئيسية -->
 <div class="page active" id="home">
   <input id="searchInput" placeholder="🔍 ابحث عن مشترك أو منشور..." oninput="renderPosts()">
   <div class="stories" id="stories"></div>
@@ -64,13 +65,11 @@ a.dl{text-decoration:none;text-align:center}
   <div id="posts">جاري تحميل المنشورات...</div>
 </div>
 
-<!-- صفحة الفيديوهات -->
 <div class="page" id="videos">
   <h2>🎬 فيديوهات العالم</h2>
   <div class="grid" id="videoGrid"></div>
 </div>
 
-<!-- صفحة البث المباشر -->
 <div class="page" id="live">
   <h2>🔴 البث المباشر</h2>
   <div class="card">
@@ -89,14 +88,12 @@ a.dl{text-decoration:none;text-align:center}
   <div id="liveList"></div>
 </div>
 
-<!-- صفحة الرسائل الخاصة -->
 <div class="page" id="messages">
   <h2>💬 الرسائل الخاصة</h2>
   <p class="hint">اضغط على اسم أي مشترك في منشوره لبدء محادثة خاصة، أو اختر من محادثاتك السابقة:</p>
   <div id="chatsList">سجل دخولك لعرض محادثاتك.</div>
 </div>
 
-<!-- صفحة المسابقات -->
 <div class="page" id="contests">
   <h2>🏆 المسابقات</h2>
   <div class="card"><h3>مسابقة النشر — 50 دولار</h3><button class="btn" onclick="joinContest('مسابقة النشر')">اشترك الآن</button></div>
@@ -106,7 +103,6 @@ a.dl{text-decoration:none;text-align:center}
   <div id="leaderboard"></div>
 </div>
 
-<!-- صفحة الحساب ولوحة المدير -->
 <div class="page" id="profile">
   <h2>👤 حسابي</h2>
   <img id="myAvatar" class="avatar" style="width:90px;height:90px" alt="الصورة الشخصية">
@@ -135,7 +131,6 @@ a.dl{text-decoration:none;text-align:center}
   </div>
 </div>
 
-<!-- النوافذ المنبثقة -->
 <div class="modal" id="publishModal"><div class="box">
   <h3>✍️ منشور جديد</h3>
   <input id="postTitle" placeholder="عنوان المنشور">
@@ -207,6 +202,12 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const storage = firebase.storage();
 const auth = firebase.auth();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
 
 let me = JSON.parse(localStorage.getItem("sahatnaUser") || "null");
 let blocked = JSON.parse(localStorage.getItem("sahatnaBlocked") || "[]");
